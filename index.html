@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 통합 운영 대쉬보드 — POSCO INTERNATIONAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:#EEF2F7;min-height:100vh;font-size:13px;color:#1e293b}
+.page{padding:18px 22px 28px}
+
+/* Header */
+.header{background:#0F3460;border-radius:12px;box-shadow:0 4px 18px rgba(15,52,96,.22);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.header-left .title{font-size:19px;font-weight:700;color:#fff}
+.header-left .subtitle{font-size:10px;color:rgba(255,255,255,.6);letter-spacing:.8px;margin-top:2px}
+.header-badge{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:6px 16px;color:#fff;font-size:12px}
+
+/* Tab Selector */
+.tab-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tab-card{border-radius:10px;padding:18px 20px;cursor:pointer;transition:all .15s;border:2px solid transparent;background:#f1f5f9}
+.tab-card.active{background:#fff;box-shadow:0 2px 8px rgba(21,101,192,.15)}
+.tab-card.active.power{border-color:#1565C0}
+.tab-card.active.trading{border-color:#0891b2}
+.tab-card-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.tab-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:#e2e8f0;transition:background .15s}
+.tab-card.active.power .tab-icon{background:#EBF2FF}
+.tab-card.active.trading .tab-icon{background:#E0F7FA}
+.tab-title{font-size:14px;font-weight:700;color:#0F3460}
+.tab-subtitle{font-size:11px;color:#64748b;margin-top:2px}
+.tab-dot{width:8px;height:8px;border-radius:50%;margin-left:auto;opacity:0}
+.tab-card.active .tab-dot{opacity:1}
+.tab-card.active.power .tab-dot{background:#1565C0}
+.tab-card.active.trading .tab-dot{background:#0891b2}
+.tab-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-box{background:#EEF2F7;border-radius:8px;padding:10px 12px}
+.stat-label{font-size:10px;color:#64748b;font-weight:500;margin-bottom:4px}
+.stat-value{font-size:20px;font-weight:700;color:#0F3460}
+
+/* Sub-filter Row */
+.filter-row{display:flex;align-items:center;gap:12px;padding:12px 0 10px;border-top:1px solid #f1f5f9;margin-bottom:12px}
+.filter-label{font-size:11px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.6px}
+.filter-select{border:1px solid #e2e8f0;border-radius:8px;padding:5px 10px;font-size:12px;font-family:inherit;background:#fff;color:#1e293b;cursor:pointer}
+.filter-badge{border:1px solid #e2e8f0;border-radius:8px;padding:5px 12px;font-size:11px;color:#475569;margin-left:auto}
+
+/* KPI Cards */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}
+.kpi-card{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:3px solid}
+.kpi-label{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.kpi-value{font-size:24px;font-weight:700;color:#0F3460;line-height:1.1}
+.kpi-sub{font-size:10px;color:#94a3b8;margin-top:4px}
+
+/* Middle Panels */
+.panels-grid{display:grid;gap:10px;margin-bottom:10px}
+.panels-grid.power{grid-template-columns:1.9fr 1fr .85fr}
+.panels-grid.trading{grid-template-columns:1.9fr 1fr 1fr}
+.panel{background:#fff;border-radius:10px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.panel-header{font-size:10px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.6px;padding-bottom:10px;border-bottom:1px solid #f1f5f9;margin-bottom:12px}
+
+/* Business type rows */
+.btype-row{margin-bottom:10px}
+.btype-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.btype-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.btype-name{font-size:12px;font-weight:600;color:#1e293b;flex:1}
+.btype-chip{font-size:10px;font-weight:600;padding:1px 7px;border-radius:4px}
+.btype-stats{display:flex;gap:8px;margin-bottom:5px}
+.btype-stat{font-size:10px;color:#64748b}
+.btype-stat span{font-weight:600;color:#1e293b}
+.bar-track{background:#f1f5f9;height:6px;border-radius:6px;overflow:hidden}
+.bar-fill{height:6px;border-radius:6px;transition:width .3s}
+
+/* Status list */
+.status-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f8fafd}
+.status-item:last-child{border-bottom:none}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.status-label{font-size:12px;color:#374151;flex:1}
+.status-count{font-size:13px;font-weight:700;color:#0F3460}
+.status-chip{font-size:10px;font-weight:500;padding:1px 7px;border-radius:12px;margin-left:4px}
+
+/* Grade grid */
+.grade-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grade-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px}
+.grade-circle{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff}
+.grade-count{font-size:13px;font-weight:700;color:#0F3460}
+.grade-pct{font-size:10px;color:#94a3b8}
+
+/* Detail Table */
+.table-wrap{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden}
+.table-scroll{max-height:320px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:#F1F5F9;padding:8px 10px;text-align:left;font-size:10px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0;z-index:1;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+tbody tr:nth-child(odd){background:#fff}
+tbody tr:nth-child(even){background:#f8fafd}
+tbody tr:hover{background:#eef6ff}
+tbody td{padding:7px 10px;color:#374151;white-space:nowrap}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;justify-content:center;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:500}
+.badge-pill{border-radius:12px;border:1px solid}
+.grade-badge{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+
+/* Country rows */
+.country-row{margin-bottom:8px}
+.country-top{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.country-flag{font-size:16px}
+.country-name{font-size:12px;font-weight:600;flex:1}
+.country-amount{font-size:12px;font-weight:700;color:#0F3460}
+.country-count{font-size:10px;color:#94a3b8}
+
+/* Trade-type panel */
+.trade-section{margin-bottom:14px}
+.trade-section:last-child{margin-bottom:0}
+.trade-section-title{font-size:10px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.trade-item{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.trade-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.trade-label{font-size:12px;flex:1}
+.trade-count{font-size:12px;font-weight:700;color:#0F3460}
+.trade-pct{font-size:10px;color:#94a3b8;width:34px;text-align:right}
+
+/* Loading */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:16px}
+.spinner{width:44px;height:44px;border:4px solid #e2e8f0;border-top-color:#0F3460;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Tab content fade */
+.tab-content{animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* Profit color */
+.profit-hi{color:#16a34a;font-weight:600}
+.profit-mid{color:#0891b2;font-weight:600}
+.profit-lo{color:#ea580c;font-weight:600}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="title">🏢 2026 통합 운영 대쉬보드</div>
+      <div class="subtitle">INTEGRATED OPERATIONS &amp; TRADING DASHBOARD · POSCO INTERNATIONAL · 2026</div>
+    </div>
+    <div class="header-badge">📅 2026년 통합 현황</div>
+  </div>
+
+  <!-- Tab Cards -->
+  <div class="tab-grid">
+    <div class="tab-card power active" onclick="setTab('power')">
+      <div class="tab-card-top">
+        <div class="tab-icon">⚡</div>
+        <div>
+          <div class="tab-title">발전소별 월간운영 실적</div>
+          <div class="tab-subtitle">Power Plant Monthly Operations</div>
+        </div>
+        <div class="tab-dot"></div>
+      </div>
+      <div class="tab-stats" id="power-tab-stats">
+        <div class="stat-box"><div class="stat-label">발전소 수 (기)</div><div class="stat-value" id="ts-pp-count">—</div></div>
+        <div class="stat-box"><div class="stat-label">총 설비용량 (MW)</div><div class="stat-value" id="ts-pp-cap">—</div></div>
+        <div class="stat-box"><div class="stat-label">평균 가동률 (%)</div><div class="stat-value" id="ts-pp-cf">—</div></div>
+      </div>
+    </div>
+    <div class="tab-card trading" onclick="setTab('trading')">
+      <div class="tab-card-top">
+        <div class="tab-icon">🌐</div>
+        <div>
+          <div class="tab-title">트레이딩 거래내역</div>
+          <div class="tab-subtitle">Global Trading Ledger 2026</div>
+        </div>
+        <div class="tab-dot"></div>
+      </div>
+      <div class="tab-stats">
+        <div class="stat-box"><div class="stat-label">거래 건수 (건)</div><div class="stat-value" id="ts-tr-count">—</div></div>
+        <div class="stat-box"><div class="stat-label">총 거래액 (USD)</div><div class="stat-value" id="ts-tr-amt">—</div></div>
+        <div class="stat-box"><div class="stat-label">평균 이익률 (%)</div><div class="stat-value" id="ts-tr-margin">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Power Content -->
+  <div id="power-content" class="tab-content">
+    <div class="filter-row">
+      <div class="filter-label">기준월</div>
+      <select class="filter-select" id="power-month-select" onchange="filterPower(this.value)">
+        <option value="">전체 보기</option>
+      </select>
+      <div class="filter-badge" id="power-filter-badge">2026년 월간 실적 집계</div>
+    </div>
+    <div class="kpi-grid" id="power-kpis"></div>
+    <div class="panels-grid power" id="power-panels"></div>
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table id="power-table">
+          <thead><tr>
+            <th>No</th><th>기준월</th><th>발전소명</th><th>사업유형</th>
+            <th>설비용량(MW)</th><th>발전량(MWh)</th><th>가동률(%)</th>
+            <th>온실가스(tCO₂)</th><th>등급</th><th>운영상태</th>
+          </tr></thead>
+          <tbody id="power-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trading Content -->
+  <div id="trading-content" class="tab-content" style="display:none">
+    <div class="filter-row">
+      <div class="filter-label">거래월</div>
+      <select class="filter-select" id="trading-month-select" onchange="filterTrading(this.value)">
+        <option value="">전체 보기</option>
+      </select>
+      <div class="filter-badge" id="trading-filter-badge">2026년 거래내역 집계</div>
+    </div>
+    <div class="kpi-grid" id="trading-kpis"></div>
+    <div class="panels-grid trading" id="trading-panels"></div>
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table id="trading-table">
+          <thead><tr>
+            <th>No</th><th>거래일</th><th>거래번호</th><th>부문</th><th>제품군</th>
+            <th>원산지→도착지</th><th>고객사</th><th>총액(USD)</th><th>결제조건</th><th>이익률(%)</th>
+          </tr></thead>
+          <tbody id="trading-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── SAMPLE DATA GENERATION ───────────────────────────────────────────────
+
+const PP_TYPES = ['LNG','부생가스','재생','ESS','수소/수소혼소'];
+const PP_STATUSES = ['정상가동','안정 가동','초과가동','최적운영','정기점검','기저부하'];
+const PP_GRADES = ['A','B','C','D'];
+const PP_NAMES = [
+  '인천 LNG 복합 1호','광양 LNG 복합','부산 LNG 피크','여수 부생가스 A','광양 부생가스 B',
+  '창원 부생가스','전남 태양광 단지','경북 풍력 단지','충남 태양광','제주 풍력',
+  'ESS 광양 1','ESS 포항 2','수소 혼소 광양','수소 혼소 포항','LNG 포항 피크',
+  '인천 LNG 복합 2호','여수 재생 A','울산 부생가스','ESS 여수','수소 혼소 울산'
+];
+
+const TYPE_COLORS = {LNG:'#1565C0','부생가스':'#7C3AED','재생':'#16a34a','ESS':'#b45309','수소/수소혼소':'#0891b2'};
+const STATUS_COLORS = {'정상가동':'#16a34a','안정 가동':'#0f766e','초과가동':'#2563eb','최적운영':'#0891b2','정기점검':'#ea580c','기저부하':'#7c3aed'};
+const GRADE_COLORS = {A:'#16a34a',B:'#2563eb',C:'#ca8a04',D:'#ea580c'};
+
+function rnd(min,max){return Math.random()*(max-min)+min}
+function rndInt(min,max){return Math.floor(rnd(min,max))}
+function pick(arr){return arr[rndInt(0,arr.length)]}
+
+const POWER_DATA = [];
+for(let m=1;m<=6;m++){
+  const month = `2026-${String(m).padStart(2,'0')}`;
+  PP_NAMES.forEach((name,i)=>{
+    const type = PP_TYPES[i%PP_TYPES.length];
+    const cap = [400,300,200,120,80,60,150,100,90,70,50,45,80,75,180,380,130,110,42,65][i];
+    const cf = rnd(60,98);
+    const gen = Math.round(cap * cf/100 * 730);
+    const ghg = type==='재생'||type==='ESS'||type==='수소/수소혼소' ? Math.round(gen*rnd(.02,.08)) : Math.round(gen*rnd(.35,.55));
+    const grade = cf>=90?'A':cf>=80?'B':cf>=70?'C':'D';
+    const statusPool = cf>=90?['정상가동','초과가동']:cf>=75?['정상가동','안정 가동','최적운영']:['안정 가동','정기점검','기저부하'];
+    POWER_DATA.push({월:month,발전소명:name,사업유형:type,설비용량:cap,발전량:gen,가동률:+cf.toFixed(1),온실가스:ghg,등급:grade,운영상태:pick(statusPool)});
+  });
+}
+
+const TR_DIVS = ['철강','에너지','모빌리티','식량','바이오'];
+const TR_PRODUCTS = {철강:['열연코일','냉연강판','후판','강관','스테인리스'],에너지:['LNG','석탄','석유','우라늄','재생에너지크레딧'],모빌리티:['리튬','코발트','니켈','망간','알루미늄'],식량:['옥수수','밀','대두','팜유','설탕'],바이오:['바이오에탄올','바이오디젤','메탄올','암모니아','수소']};
+const TR_ORIGINS = ['한국','중국','일본','미국','인도','호주','말레이시아','아르헨티나','브라질','사우디','태국','싱가포르','인도네시아','독일'];
+const TR_DESTS = ['한국','중국','일본','대만','인도','싱가포르','독일','스페인','폴란드','필리핀'];
+const TR_CUSTOMERS = ['POSCO Holdings','Steel Korea','Energy Asia','Mobility Corp','Food Global','Bio Tech Ltd','Korea Steel Co','Japan Trading','China Import','Euro Steel GmbH','Asia Pacific Ltd','Global Energy Inc'];
+const TR_PAYMENTS = ['T/T','LC','CIF','FOB','기타'];
+const FLAGS = {한국:'🇰🇷',중국:'🇨🇳',일본:'🇯🇵',미국:'🇺🇸',인도:'🇮🇳',독일:'🇩🇪',호주:'🇦🇺',말레이시아:'🇲🇾',아르헨티나:'🇦🇷',브라질:'🇧🇷',사우디:'🇸🇦',태국:'🇹🇭',싱가포르:'🇸🇬',인도네시아:'🇮🇩',필리핀:'🇵🇭',폴란드:'🇵🇱',스페인:'🇪🇸',대만:'🇹🇼'};
+
+const DIV_COLORS = {철강:'#1565C0',에너지:'#d97706',모빌리티:'#7C3AED',식량:'#16a34a',바이오:'#0891b2'};
+const PAY_COLORS = {'T/T':'#0891b2',LC:'#7C3AED',CIF:'#16a34a',FOB:'#d97706','기타':'#94a3b8'};
+
+const TRADING_DATA = [];
+let trNum = 1;
+for(let m=1;m<=6;m++){
+  const month = `2026-${String(m).padStart(2,'0')}`;
+  for(let j=0;j<80;j++){
+    const div = pick(TR_DIVS);
+    const prod = pick(TR_PRODUCTS[div]);
+    const vol = rndInt(500,50000);
+    const price = rnd(50,2000);
+    const total = Math.round(vol*price);
+    const margin = +rnd(1,12).toFixed(1);
+    const day = rndInt(1,28);
+    TRADING_DATA.push({
+      거래일:`${month}-${String(day).padStart(2,'0')}`,
+      거래번호:`TRD-2026-${String(trNum++).padStart(5,'0')}`,
+      사업부문:div, 제품군:prod,
+      원산지:pick(TR_ORIGINS), 도착지:pick(TR_DESTS),
+      고객사:pick(TR_CUSTOMERS),
+      거래량:vol, 단가:+price.toFixed(1), 총액:total,
+      거래구분:Math.random()>.4?'제3자':'그룹사',
+      결제조건:pick(TR_PAYMENTS), 이익률:margin
+    });
+  }
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────────
+let activeTab = 'power';
+let powerMonth = '';
+let tradingMonth = '';
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+function init(){
+  // populate month dropdowns
+  const pMonths = [...new Set(POWER_DATA.map(r=>r.월))].sort();
+  const sel1 = document.getElementById('power-month-select');
+  pMonths.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m.replace('-','년 ')+'월';sel1.appendChild(o);});
+
+  const tMonths = [...new Set(TRADING_DATA.map(r=>r.거래일.slice(0,7)))].sort();
+  const sel2 = document.getElementById('trading-month-select');
+  tMonths.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m.replace('-','년 ')+'월';sel2.appendChild(o);});
+
+  renderTabStats();
+  renderPower();
+  renderTrading();
+}
+
+// ─── TAB SWITCHING ────────────────────────────────────────────────────────
+function setTab(tab){
+  activeTab = tab;
+  document.querySelectorAll('.tab-card').forEach(c=>{
+    c.classList.toggle('active', c.classList.contains(tab));
+  });
+  document.getElementById('power-content').style.display = tab==='power'?'':'none';
+  document.getElementById('trading-content').style.display = tab==='trading'?'':'none';
+}
+
+// ─── TAB CARD STATS ───────────────────────────────────────────────────────
+function renderTabStats(){
+  const plants = [...new Set(POWER_DATA.map(r=>r.발전소명))];
+  const allCap = plants.reduce((s,n)=>{const r=POWER_DATA.find(x=>x.발전소명===n);return s+(r?r.설비용량:0);},0);
+  const avgCF = (POWER_DATA.reduce((s,r)=>s+r.가동률,0)/POWER_DATA.length).toFixed(1);
+  document.getElementById('ts-pp-count').textContent = plants.length;
+  document.getElementById('ts-pp-cap').textContent = allCap.toLocaleString('ko-KR');
+  document.getElementById('ts-pp-cf').textContent = avgCF;
+
+  const totalAmt = TRADING_DATA.reduce((s,r)=>s+r.총액,0);
+  const avgMargin = (TRADING_DATA.reduce((s,r)=>s+r.이익률,0)/TRADING_DATA.length).toFixed(1);
+  document.getElementById('ts-tr-count').textContent = TRADING_DATA.length.toLocaleString('ko-KR');
+  document.getElementById('ts-tr-amt').textContent = fmtUSD(totalAmt);
+  document.getElementById('ts-tr-margin').textContent = avgMargin;
+}
+
+// ─── POWER RENDER ─────────────────────────────────────────────────────────
+function filterPower(val){
+  powerMonth = val;
+  const badge = document.getElementById('power-filter-badge');
+  badge.textContent = val ? val.replace('-','년 ')+'월 실적' : '2026년 월간 실적 집계';
+  renderPower();
+}
+
+function renderPower(){
+  const rows = powerMonth ? POWER_DATA.filter(r=>r.월===powerMonth) : POWER_DATA;
+
+  // KPIs
+  const plants = [...new Set(rows.map(r=>r.발전소명))];
+  const totalCap = plants.reduce((s,n)=>{const r=rows.find(x=>x.발전소명===n);return s+(r?r.설비용량:0);},0);
+  const totalGen = rows.reduce((s,r)=>s+r.발전량,0);
+  const avgCF = rows.length?(rows.reduce((s,r)=>s+r.가동률,0)/rows.length).toFixed(1):0;
+  const totalGHG = rows.reduce((s,r)=>s+r.온실가스,0);
+
+  const kpis = [
+    {label:'운영 발전소',value:plants.length,sub:'기',color:'#1565C0'},
+    {label:'Installed Capacity (MW)',value:totalCap.toLocaleString('ko-KR'),sub:'MW',color:'#0284c7'},
+    {label:'월간 발전량',value:totalGen.toLocaleString('ko-KR'),sub:'MWh',color:'#16a34a'},
+    {label:'Capacity Factor',value:avgCF+'%',sub:'평균 가동률',color:'#ca8a04'},
+    {label:'tCO₂',value:totalGHG.toLocaleString('ko-KR'),sub:'온실가스 배출',color:'#dc2626'},
+  ];
+  const kg = document.getElementById('power-kpis');
+  kg.innerHTML = kpis.map(k=>`
+    <div class="kpi-card" style="border-top-color:${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+
+  // Panels
+  const typeMap = {};
+  rows.forEach(r=>{
+    if(!typeMap[r.사업유형]) typeMap[r.사업유형]={count:0,gen:0,cfSum:0,ghg:0};
+    typeMap[r.사업유형].count++;
+    typeMap[r.사업유형].gen+=r.발전량;
+    typeMap[r.사업유형].cfSum+=r.가동률;
+    typeMap[r.사업유형].ghg+=r.온실가스;
+  });
+  const maxGen = Math.max(...Object.values(typeMap).map(v=>v.gen),1);
+
+  const typeHtml = PP_TYPES.filter(t=>typeMap[t]).map(t=>{
+    const v=typeMap[t];
+    const avgCf=(v.cfSum/v.count).toFixed(1);
+    const pct=Math.round(v.gen/maxGen*100);
+    const c=TYPE_COLORS[t];
+    return `<div class="btype-row">
+      <div class="btype-top">
+        <div class="btype-dot" style="background:${c}"></div>
+        <div class="btype-name">${t}</div>
+        <div class="btype-chip" style="background:${c}18;color:${c}">${v.count}기</div>
+      </div>
+      <div class="btype-stats">
+        <div class="btype-stat">발전량 <span>${v.gen.toLocaleString('ko-KR')} MWh</span></div>
+        <div class="btype-stat">가동률 <span>${avgCf}%</span></div>
+        <div class="btype-stat">온실가스 <span>${v.ghg.toLocaleString('ko-KR')} tCO₂</span></div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${c}"></div></div>
+    </div>`;
+  }).join('');
+
+  const statusMap = {};
+  rows.forEach(r=>{statusMap[r.운영상태]=(statusMap[r.운영상태]||0)+1;});
+  const totalStatus = rows.length||1;
+  const statusHtml = Object.entries(statusMap).sort((a,b)=>b[1]-a[1]).map(([s,n])=>{
+    const c=STATUS_COLORS[s]||'#64748b';
+    const pct=((n/totalStatus)*100).toFixed(0);
+    return `<div class="status-item">
+      <div class="status-dot" style="background:${c}"></div>
+      <div class="status-label">${s}</div>
+      <div class="status-count">${n}</div>
+      <div class="status-chip" style="background:${c}18;color:${c};border:1px solid ${c}30">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  const gradeMap = {};
+  rows.forEach(r=>{gradeMap[r.등급]=(gradeMap[r.등급]||0)+1;});
+  const totalGrade = rows.length||1;
+  const gradeHtml = `<div class="grade-grid">${PP_GRADES.map(g=>{
+    const n=gradeMap[g]||0;
+    const c=GRADE_COLORS[g];
+    return `<div class="grade-item">
+      <div class="grade-circle" style="background:${c}">${g}</div>
+      <div class="grade-count">${n}기</div>
+      <div class="grade-pct">${((n/totalGrade)*100).toFixed(0)}%</div>
+    </div>`;
+  }).join('')}</div>`;
+
+  document.getElementById('power-panels').innerHTML = `
+    <div class="panel"><div class="panel-header">사업유형별 현황</div>${typeHtml}</div>
+    <div class="panel"><div class="panel-header">운영상태 현황</div>${statusHtml}</div>
+    <div class="panel"><div class="panel-header">운영 등급 분포</div>${gradeHtml}</div>`;
+
+  // Table
+  const sorted = [...rows].sort((a,b)=>b.발전량-a.발전량).slice(0,50);
+  document.getElementById('power-tbody').innerHTML = sorted.map((r,i)=>{
+    const tc=TYPE_COLORS[r.사업유형]||'#64748b';
+    const gc=GRADE_COLORS[r.등급];
+    const sc=STATUS_COLORS[r.운영상태]||'#64748b';
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${r.월}</td>
+      <td style="font-weight:600">${r.발전소명}</td>
+      <td><span class="badge" style="background:${tc}1a;color:${tc}">${r.사업유형}</span></td>
+      <td style="text-align:right">${r.설비용량.toLocaleString('ko-KR')}</td>
+      <td style="text-align:right">${r.발전량.toLocaleString('ko-KR')}</td>
+      <td style="text-align:right">${r.가동률}</td>
+      <td style="text-align:right">${r.온실가스.toLocaleString('ko-KR')}</td>
+      <td style="text-align:center"><div class="grade-badge" style="background:${gc}">${r.등급}</div></td>
+      <td><span class="badge-pill badge" style="background:${sc}15;color:${sc};border-color:${sc}35">${r.운영상태}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── TRADING RENDER ───────────────────────────────────────────────────────
+function filterTrading(val){
+  tradingMonth = val;
+  const badge = document.getElementById('trading-filter-badge');
+  badge.textContent = val ? val.replace('-','년 ')+'월 거래내역' : '2026년 거래내역 집계';
+  renderTrading();
+}
+
+function fmtUSD(v){
+  if(v>=1e9) return `$${(v/1e9).toFixed(2)}B`;
+  if(v>=1e6) return `$${(v/1e6).toFixed(1)}M`;
+  if(v>=1e3) return `$${(v/1e3).toFixed(0)}K`;
+  return `$${v}`;
+}
+function fmtVol(v){
+  if(v>=1e6) return `${(v/1e6).toFixed(2)}M 톤`;
+  if(v>=1e3) return `${(v/1e3).toFixed(0)}K 톤`;
+  return `${v} 톤`;
+}
+
+function renderTrading(){
+  const rows = tradingMonth ? TRADING_DATA.filter(r=>r.거래일.startsWith(tradingMonth)) : TRADING_DATA;
+
+  const totalAmt = rows.reduce((s,r)=>s+r.총액,0);
+  const totalVol = rows.reduce((s,r)=>s+r.거래량,0);
+  const avgPrice = rows.length ? totalAmt/totalVol : 0;
+  const avgMargin = rows.length ? (rows.reduce((s,r)=>s+r.이익률,0)/rows.length).toFixed(1) : 0;
+
+  const kpis = [
+    {label:'Total Transactions (건)',value:rows.length.toLocaleString('ko-KR'),sub:'총 거래 건수',color:'#1565C0'},
+    {label:'Total Amount (USD)',value:fmtUSD(totalAmt),sub:'총 거래액',color:'#16a34a'},
+    {label:'Total Volume (톤)',value:fmtVol(totalVol),sub:'총 거래량',color:'#0284c7'},
+    {label:'Avg Unit Price (USD/톤)',value:'$'+avgPrice.toFixed(0),sub:'평균 단가',color:'#ca8a04'},
+    {label:'Avg Profit Margin (%)',value:avgMargin+'%',sub:'평균 이익률',color:'#7C3AED'},
+  ];
+  document.getElementById('trading-kpis').innerHTML = kpis.map(k=>`
+    <div class="kpi-card" style="border-top-color:${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+
+  // Division panel
+  const divMap = {};
+  rows.forEach(r=>{
+    if(!divMap[r.사업부문]) divMap[r.사업부문]={amt:0,vol:0,marginSum:0,count:0};
+    divMap[r.사업부문].amt+=r.총액; divMap[r.사업부문].vol+=r.거래량;
+    divMap[r.사업부문].marginSum+=r.이익률; divMap[r.사업부문].count++;
+  });
+  const maxAmt = Math.max(...Object.values(divMap).map(v=>v.amt),1);
+  const divHtml = TR_DIVS.filter(d=>divMap[d]).map(d=>{
+    const v=divMap[d]; const c=DIV_COLORS[d];
+    const avg=(v.marginSum/v.count).toFixed(1);
+    const pct=Math.round(v.amt/maxAmt*100);
+    return `<div class="btype-row">
+      <div class="btype-top">
+        <div class="btype-dot" style="background:${c}"></div>
+        <div class="btype-name">${d}</div>
+        <div class="btype-chip" style="background:${c}18;color:${c}">${v.count}건</div>
+      </div>
+      <div class="btype-stats">
+        <div class="btype-stat">거래액 <span>${fmtUSD(v.amt)}</span></div>
+        <div class="btype-stat">거래량 <span>${fmtVol(v.vol)}</span></div>
+        <div class="btype-stat">이익률 <span>${avg}%</span></div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${c}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Trade type + payment panel
+  const typeMap2 = {};
+  rows.forEach(r=>{typeMap2[r.거래구분]=(typeMap2[r.거래구분]||0)+1;});
+  const payMap = {};
+  rows.forEach(r=>{payMap[r.결제조건]=(payMap[r.결제조건]||0)+1;});
+  const total2 = rows.length||1;
+  const tradeTypeHtml = Object.entries(typeMap2).map(([t,n])=>{
+    const c=t==='그룹사'?'#1565C0':'#64748b';
+    return `<div class="trade-item">
+      <div class="trade-dot" style="background:${c}"></div>
+      <div class="trade-label">${t}</div>
+      <div class="trade-count">${n.toLocaleString('ko-KR')}</div>
+      <div class="trade-pct">${((n/total2)*100).toFixed(0)}%</div>
+    </div>`;
+  }).join('');
+  const payHtml = Object.entries(payMap).sort((a,b)=>b[1]-a[1]).map(([p,n])=>{
+    const c=PAY_COLORS[p]||'#94a3b8';
+    return `<div class="trade-item">
+      <div class="trade-dot" style="background:${c}"></div>
+      <div class="trade-label">${p}</div>
+      <div class="trade-count">${n.toLocaleString('ko-KR')}</div>
+      <div class="trade-pct">${((n/total2)*100).toFixed(0)}%</div>
+    </div>`;
+  }).join('');
+  const panel2Html = `
+    <div class="trade-section"><div class="trade-section-title">거래구분</div>${tradeTypeHtml}</div>
+    <div style="border-top:1px solid #f1f5f9;margin-bottom:14px"></div>
+    <div class="trade-section"><div class="trade-section-title">결제조건</div>${payHtml}</div>`;
+
+  // Origin panel
+  const originMap = {};
+  rows.forEach(r=>{
+    if(!originMap[r.원산지]) originMap[r.원산지]={amt:0,count:0};
+    originMap[r.원산지].amt+=r.총액; originMap[r.원산지].count++;
+  });
+  const origins = Object.entries(originMap).sort((a,b)=>b[1].amt-a[1].amt).slice(0,7);
+  const maxO = origins.length?origins[0][1].amt:1;
+  const originHtml = origins.map(([c,v])=>`
+    <div class="country-row">
+      <div class="country-top">
+        <div class="country-flag">${FLAGS[c]||'🌏'}</div>
+        <div class="country-name">${c}</div>
+        <div class="country-amount">${fmtUSD(v.amt)}</div>
+        <div class="country-count">&nbsp;${v.count}건</div>
+      </div>
+      <div class="bar-track" style="height:5px"><div class="bar-fill" style="width:${Math.round(v.amt/maxO*100)}%;background:#1565C0"></div></div>
+    </div>`).join('');
+
+  document.getElementById('trading-panels').innerHTML = `
+    <div class="panel"><div class="panel-header">사업부문별 거래 현황</div>${divHtml}</div>
+    <div class="panel"><div class="panel-header">거래구분 · 결제조건</div>${panel2Html}</div>
+    <div class="panel"><div class="panel-header">원산지 TOP 거래액</div>${originHtml}</div>`;
+
+  // Table
+  const sorted = [...rows].sort((a,b)=>b.총액-a.총액).slice(0,60);
+  document.getElementById('trading-tbody').innerHTML = sorted.map((r,i)=>{
+    const dc=DIV_COLORS[r.사업부문]||'#64748b';
+    const pc=PAY_COLORS[r.결제조건]||'#94a3b8';
+    const mc = r.이익률>=5?'profit-hi':r.이익률>=3?'profit-mid':'profit-lo';
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${r.거래일}</td>
+      <td style="font-size:11px;color:#64748b">${r.거래번호}</td>
+      <td><span class="badge" style="background:${dc}1a;color:${dc}">${r.사업부문}</span></td>
+      <td>${r.제품군}</td>
+      <td style="font-size:11px">${(FLAGS[r.원산지]||'🌏')}${r.원산지} → ${(FLAGS[r.도착지]||'🌏')}${r.도착지}</td>
+      <td style="font-size:11px">${r.고객사}</td>
+      <td style="text-align:right;font-weight:600">${fmtUSD(r.총액)}</td>
+      <td><span class="badge" style="background:${pc}1a;color:${pc}">${r.결제조건}</span></td>
+      <td class="${mc}" style="text-align:right">${r.이익률}%</td>
+    </tr>`;
+  }).join('');
+}
+
+init();
+</script>
+</body>
+</html>
